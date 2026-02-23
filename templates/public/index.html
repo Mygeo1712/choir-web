@@ -1,0 +1,150 @@
+{{template "base" .}}
+
+{{define "content"}}
+<!-- Hero Section -->
+<section class="hero-section bg-dark text-white py-5">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">Paduan Suara Jaya</h1>
+        <p class="lead mb-4">Menyuarakan harmony, menyatukan jiwa</p>
+        <a href="/audition" class="btn btn-primary btn-lg">Ikut Audisi</a>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                    <h3 id="memberCount">0</h3>
+                    <p>Anggota Aktif</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-calendar-alt fa-3x text-primary mb-3"></i>
+                    <h3 id="eventCount">0</h3>
+                    <p>Event Dihadiri</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-music fa-3x text-primary mb-3"></i>
+                    <h3 id="nextEvent">-</h3>
+                    <p>Event Terdekat</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Latest Articles Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4">Berita Terbaru</h2>
+        <div class="row" id="latestArticles">
+            <!-- Articles will be loaded here -->
+            <div class="col-12 text-center">
+                <p class="text-muted">Memuat berita...</p>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="/media" class="btn btn-outline-primary">Lihat Semua Berita</a>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming Events Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="mb-4">Jadwal Mendatang</h2>
+        <div class="row" id="upcomingEvents">
+            <!-- Events will be loaded here -->
+            <div class="col-12 text-center">
+                <p class="text-muted">Memuat jadwal...</p>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="/schedule" class="btn btn-outline-primary">Lihat Semua Jadwal</a>
+        </div>
+    </div>
+</section>
+{{end}}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load organization stats
+    fetch('/api/org/info')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                document.getElementById('memberCount').textContent = data.data.member_count || '0';
+                document.getElementById('eventCount').textContent = data.data.event_count || '0';
+            }
+        });
+
+    // Load upcoming event
+    fetch('/api/events/upcoming')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                const event = data.data;
+                const date = new Date(event.event_date).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                document.getElementById('nextEvent').textContent = date;
+            }
+        });
+
+    // Load latest articles
+    fetch('/api/articles?page=1&page_size=3')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('latestArticles');
+            if (data.success && data.data && data.data.length > 0) {
+                container.innerHTML = data.data.map(article => `
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">${article.title}</h5>
+                                <p class="card-text">${article.excerpt || ''}</p>
+                                <a href="/media/${article.slug}" class="btn btn-sm btn-primary">Baca Selengkapnya</a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<div class="col-12 text-center"><p class="text-muted">Belum ada berita</p></div>';
+            }
+        });
+
+    // Load upcoming events
+    fetch('/api/events?page=1&page_size=3')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('upcomingEvents');
+            if (data.success && data.data && data.data.length > 0) {
+                container.innerHTML = data.data.map(event => `
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">${event.title}</h5>
+                                <p class="card-text">
+                                    <i class="fas fa-calendar me-2"></i>${new Date(event.event_date).toLocaleDateString('id-ID')}
+                                </p>
+                                <p class="card-text">
+                                    <i class="fas fa-map-marker-alt me-2"></i>${event.location || '-'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<div class="col-12 text-center"><p class="text-muted">Belum ada jadwal</p></div>';
+            }
+        });
+});
+</script>

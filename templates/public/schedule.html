@@ -1,0 +1,99 @@
+{{template "base" .}}
+
+{{define "content"}}
+<div class="container py-5">
+    <h1 class="mb-4">Jadwal Kegiatan</h1>
+    
+    <!-- Public Events -->
+    <div class="row">
+        <div class="col-12">
+            <ul class="nav nav-tabs mb-4" id="eventTab" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+                        Jadwal Mendatang
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button">
+                        Riwayat
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="eventTabContent">
+                <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+                    <div class="row" id="upcomingEvents">
+                        <div class="col-12 text-center">
+                            <p class="text-muted">Memuat jadwal...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="past" role="tabpanel">
+                    <div class="row" id="pastEvents">
+                        <div class="col-12 text-center">
+                            <p class="text-muted">Memuat riwayat...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load events
+    fetch('/api/events')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                const now = new Date();
+                const upcoming = data.data.filter(e => new Date(e.event_date) >= now);
+                const past = data.data.filter(e => new Date(e.event_date) < now);
+                
+                const upcomingContainer = document.getElementById('upcomingEvents');
+                const pastContainer = document.getElementById('pastEvents');
+                
+                if (upcoming.length > 0) {
+                    upcomingContainer.innerHTML = upcoming.map(event => createEventCard(event)).join('');
+                } else {
+                    upcomingContainer.innerHTML = '<div class="col-12 text-center"><p class="text-muted">Tidak ada jadwal mendatang</p></div>';
+                }
+                
+                if (past.length > 0) {
+                    pastContainer.innerHTML = past.map(event => createEventCard(event)).join('');
+                } else {
+                    pastContainer.innerHTML = '<div class="col-12 text-center"><p class="text-muted">Tidak ada riwayat</p></div>';
+                }
+            }
+        });
+});
+
+function createEventCard(event) {
+    const date = new Date(event.event_date);
+    const dateStr = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const timeStr = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    
+    return `
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">${event.title}</h5>
+                    <p class="card-text">
+                        <i class="fas fa-calendar me-2"></i>${dateStr}
+                    </p>
+                    <p class="card-text">
+                        <i class="fas fa-clock me-2"></i>${timeStr}
+                    </p>
+                    ${event.location ? `<p class="card-text">
+                        <i class="fas fa-map-marker-alt me-2"></i>${event.location}
+                        ${event.location_link ? `<a href="${event.location_link}" target="_blank" class="ms-2">Buka Maps</a>` : ''}
+                    </p>` : ''}
+                    ${event.description ? `<p class="card-text mt-3">${event.description}</p>` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
+</script>

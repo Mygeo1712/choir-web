@@ -1,0 +1,116 @@
+{{template "base" .}}
+
+{{define "content"}}
+<div class="container py-5">
+    <h1 class="mb-4">Galeri Foto & Video</h1>
+    
+    <!-- Filter -->
+    <div class="mb-4">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-primary filter-btn active" data-category="all">Semua</button>
+            <button type="button" class="btn btn-outline-primary filter-btn" data-category="Event">Event</button>
+            <button type="button" class="btn btn-outline-primary filter-btn" data-category="Latihan">Latihan</button>
+            <button type="button" class="btn btn-outline-primary filter-btn" data-category="Penampilan">Penampilan</button>
+        </div>
+    </div>
+    
+    <!-- Gallery Grid -->
+    <div class="row" id="galleryGrid">
+        <div class="col-12 text-center">
+            <p class="text-muted">Memuat galeri...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for viewing -->
+<div class="modal fade" id="galleryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center" id="modalBody"></div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let allItems = [];
+    
+    // Load gallery
+    fetch('/api/gallery')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                allItems = data.data;
+                renderGallery(allItems);
+            }
+        });
+    
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            const category = this.dataset.category;
+            if (category === 'all') {
+                renderGallery(allItems);
+            } else {
+                const filtered = allItems.filter(item => item.category === category);
+                renderGallery(filtered);
+            }
+        });
+    });
+});
+
+function renderGallery(items) {
+    const container = document.getElementById('galleryGrid');
+    
+    if (items.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center"><p class="text-muted">Belum ada galeri</p></div>';
+        return;
+    }
+    
+    container.innerHTML = items.map(item => `
+        <div class="col-md-4 col-sm-6 mb-4">
+            <div class="card gallery-item" style="cursor: pointer;" onclick="viewItem('${item.id}')">
+                ${item.file_type === 'video' 
+                    ? `<div class="position-relative">
+                        <i class="fas fa-play-circle fa-3x position-absolute top-50 start-50 translate-middle text-white"></i>
+                        <img src="${item.thumbnail_url || '/static/images/video-placeholder.jpg'}" class="card-img-top" alt="${item.title}">
+                       </div>`
+                    : `<img src="${item.file_url}" class="card-img-top" alt="${item.title}" style="height: 200px; object-fit: cover;">`
+                }
+                <div class="card-body">
+                    <h6 class="card-title">${item.title || 'Untitled'}</h6>
+                    <p class="card-text text-muted small">${item.category || ''}</p>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function viewItem(id) {
+    const item = allItems.find(i => i.id === id);
+    if (!item) return;
+    
+    document.getElementById('modalTitle').textContent = item.title || '';
+    
+    const body = document.getElementById('modalBody');
+    if (item.file_type === 'video') {
+        body.innerHTML = `<video controls style="max-width: 100%;"><source src="${item.file_url}" type="video/mp4">Browser tidak support video</video>`;
+    } else {
+        body.innerHTML = `<img src="${item.file_url}" style="max-width: 100%;">`;
+    }
+    
+    if (item.description) {
+        body.innerHTML += `<p class="mt-3">${item.description}</p>`;
+    }
+    
+    new bootstrap.Modal(document.getElementById('galleryModal')).show();
+}
+</script>

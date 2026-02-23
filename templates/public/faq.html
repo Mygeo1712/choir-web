@@ -1,0 +1,50 @@
+{{template "base" .}}
+
+{{define "content"}}
+<div class="container py-5">
+    <h1 class="mb-4">Frequently Asked Questions</h1>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="accordion" id="faqAccordion">
+                <div class="text-center">
+                    <p class="text-muted">Memuat FAQ...</p>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <p>Pertanyaan lain? Hubungi kami di <a href="mailto:info@choirweb.com">info@choirweb.com</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/faqs')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('faqAccordion');
+            
+            if (data.success && data.data && data.data.length > 0) {
+                container.innerHTML = data.data.map((faq, index) => `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button ${index === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#faq${index}">
+                                ${faq.question}
+                            </button>
+                        </h2>
+                        <div id="faq${index}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}">
+                            <div class="accordion-body">
+                                ${faq.answer}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<div class="text-center"><p class="text-muted">Belum ada FAQ</p></div>';
+            }
+        });
+});
+</script>

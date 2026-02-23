@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Choir Web</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Admin Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/admin/">
+                <i class="fas fa-cog me-2"></i>Admin Panel
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3">Admin Mode</span>
+                <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-shield me-2"></i><span id="adminName">Loading...</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/member/profile"><i class="fas fa-user me-2"></i>Profil</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Admin Sidebar -->
+            <nav class="col-md-2 d-md-block bg-dark sidebar py-3">
+                <div class="position-sticky">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin/">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/members">
+                                <i class="fas fa-users me-2"></i>Kelola Anggota
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/audition">
+                                <i class="fas fa-microphone me-2"></i>Kelola Audisi
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/content">
+                                <i class="fas fa-newspaper me-2"></i>Kelola Konten
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/events">
+                                <i class="fas fa-calendar me-2"></i>Kelola Jadwal
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/learning">
+                                <i class="fas fa-music me-2"></i>Learning Hub
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/finance">
+                                <i class="fas fa-wallet me-2"></i>Kas & Absensi
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-4 py-3">
+                <h2 class="mb-4">Dashboard Admin</h2>
+                
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Anggota</h5>
+                                <h2 id="totalMembers">0</h2>
+                                <p class="mb-0">Anggota aktif: <span id="activeMembers">0</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body">
+                                <h5 class="card-title">Menunggu Aktivasi</h5>
+                                <h2 id="pendingActivation">0</h2>
+                                <p class="mb-0">Calon lolos audisi</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Event</h5>
+                                <h2 id="totalEvents">0</h2>
+                                <p class="mb-0">Event keseluruhan</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Saldo Kas</h5>
+                                <h2 id="totalBalance">Rp 0</h2>
+                                <p class="mb-0">Bulan ini</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Event -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Event Terdekat</h5>
+                            </div>
+                            <div class="card-body" id="upcomingEvent">
+                                <p class="text-muted">Memuat...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row">
+                    <div class="col-12">
+                        <h4 class="mb-3">Aksi Cepat</h4>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" onclick="window.location.href='/admin/members'">
+                                <i class="fas fa-user-plus me-2"></i>Tambah Anggota
+                            </button>
+                            <button class="btn btn-success" onclick="window.location.href='/admin/audition'">
+                                <i class="fas fa-check-circle me-2"></i>Kelola Audisi
+                            </button>
+                            <button class="btn btn-info" onclick="window.location.href='/admin/content'">
+                                <i class="fas fa-pen me-2"></i>Tambah Artikel
+                            </button>
+                            <button class="btn btn-warning" onclick="window.location.href='/admin/events'">
+                                <i class="fas fa-plus me-2"></i>Tambah Event
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        
+        // Check admin access
+        if (!token || user.role !== 'admin') {
+            window.location.href = '/login';
+        }
+        
+        document.getElementById('adminName').textContent = user.full_name || 'Admin';
+
+        // Load dashboard stats
+        fetch('/api/admin/dashboard', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                const stats = data.data;
+                document.getElementById('totalMembers').textContent = stats.total_members;
+                document.getElementById('activeMembers').textContent = stats.active_members;
+                document.getElementById('pendingActivation').textContent = stats.pending_activation;
+                document.getElementById('totalEvents').textContent = stats.total_events;
+                document.getElementById('totalBalance').textContent = 'Rp ' + Math.floor(stats.total_balance).toLocaleString('id-ID');
+                
+                if (stats.upcoming_event) {
+                    const event = stats.upcoming_event;
+                    document.getElementById('upcomingEvent').innerHTML = `
+                        <h4>${event.title}</h4>
+                        <p><i class="fas fa-calendar me-2"></i>${new Date(event.event_date).toLocaleDateString('id-ID')}</p>
+                        <p><i class="fas fa-map-marker-alt me-2"></i>${event.location || '-'}</p>
+                    `;
+                } else {
+                    document.getElementById('upcomingEvent').innerHTML = '<p class="text-muted">Tidak ada event mendatang</p>';
+                }
+            }
+        })
+        .catch(err => console.error(err));
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

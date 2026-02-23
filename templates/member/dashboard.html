@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Anggota - Choir Web</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Member Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/member/">
+                <i class="fas fa-music me-2"></i>Choir Members
+            </a>
+            <div class="d-flex align-items-center">
+                <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" id="profileBtn">
+                        <i class="fas fa-user-circle me-2"></i><span id="memberName">Loading...</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/member/profile"><i class="fas fa-user me-2"></i>Profil Saya</a></li>
+                        <li><a class="dropdown-item" href="/member/activity"><i class="fas fa-chart-line me-2"></i>Aktivitas Saya</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-md-block bg-light sidebar py-3">
+                <div class="position-sticky">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/member/">
+                                <i class="fas fa-home me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/member/schedule">
+                                <i class="fas fa-calendar me-2"></i>Jadwal Latihan
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/member/learning">
+                                <i class="fas fa-music me-2"></i>Learning Hub
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/member/attendance">
+                                <i class="fas fa-clipboard-check me-2"></i>Absensi
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/member/kas">
+                                <i class="fas fa-wallet me-2"></i>Kas
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-4 py-3">
+                <h2 class="mb-4">Dashboard Anggota</h2>
+                
+                <!-- Quick Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Kehadiran</h5>
+                                <h2 id="attendancePercent">0%</h2>
+                                <p class="mb-0">Kehadiran bulan ini</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Status Iuran</h5>
+                                <h2 id="paymentStatus">-</h2>
+                                <p class="mb-0" id="paymentMonth">Bulan ini</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Jadwal Berikutnya</h5>
+                                <h6 id="nextSchedule">-</h6>
+                                <p class="mb-0" id="nextScheduleTime">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4 class="mb-3">Aksi Cepat</h4>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" onclick="window.location.href='/member/attendance'">
+                                <i class="fas fa-clipboard-check me-2"></i>Absen Sekarang
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="window.location.href='/member/learning'">
+                                <i class="fas fa-music me-2"></i>Latihan Partitur
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="window.location.href='/member/kas'">
+                                <i class="fas fa-wallet me-2"></i>Cek Kas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Events -->
+                <div class="row">
+                    <div class="col-12">
+                        <h4 class="mb-3">Jadwal Mendatang</h4>
+                        <div class="card">
+                            <div class="card-body">
+                                <div id="upcomingEvents">
+                                    <p class="text-muted">Memuat jadwal...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('memberName').textContent = user.full_name || 'Member';
+
+        // Load member activity
+        fetch('/api/members/activity', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                document.getElementById('attendancePercent').textContent = data.data.attendance_percentage + '%';
+                document.getElementById('paymentStatus').textContent = data.data.payment_status === 'paid' ? 'Lunas' : 'Belum';
+                document.getElementById('paymentMonth').textContent = data.data.current_month || '';
+            }
+        });
+
+        // Load upcoming events
+        fetch('/api/events?page=1&page_size=3', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('upcomingEvents');
+            if (data.success && data.data && data.data.length > 0) {
+                container.innerHTML = data.data.map(event => `
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <strong>${event.title}</strong>
+                            <p class="mb-0 text-muted small">${new Date(event.event_date).toLocaleDateString('id-ID')}</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary" onclick="checkIn('${event.id}')">Absen</button>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<p class="text-muted">Tidak ada jadwal mendatang</p>';
+            }
+        });
+
+        function checkIn(eventId) {
+            fetch('/api/attendance', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ event_id: eventId, status: 'present' })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.success ? 'Absensi berhasil!' : 'Absensi gagal: ' + data.error);
+                if (data.success) location.reload();
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

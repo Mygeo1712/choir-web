@@ -1,0 +1,93 @@
+{{template "base" .}}
+
+{{define "content"}}
+<div class="container py-5">
+    <h1 class="mb-4">Tentang Kami</h1>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Sejarah -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Sejarah Organisasi</h5>
+                </div>
+                <div class="card-body" id="orgHistory">
+                    <p class="text-muted">Memuat sejarah...</p>
+                </div>
+            </div>
+            
+            <!-- Visi -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Visi</h5>
+                </div>
+                <div class="card-body" id="orgVision">
+                    <p class="text-muted">Memuat visi...</p>
+                </div>
+            </div>
+            
+            <!-- Misi -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Misi</h5>
+                </div>
+                <div class="card-body" id="orgMission">
+                    <p class="text-muted">Memuat misi...</p>
+                </div>
+            </div>
+            
+            <!-- Struktur Organisasi -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Struktur Organisasi</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <img src="/static/images/struktur.png" alt="Struktur Organisasi" class="img-fluid" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                        <p class="text-muted" style="display: none;">Struktur organisasi akan segera tersedia</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dokumentasi Resmi -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Dokumentasi Resmi</h5>
+                </div>
+                <div class="card-body">
+                    <p>Logo dan identitas resmi organisasi dapat di-download di bawah:</p>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary" onclick="alert('Coming soon')">
+                            <i class="fas fa-download me-2"></i>Logo
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="alert('Coming soon')">
+                            <i class="fas fa-download me-2"></i>Brand Book
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/org/info')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.data) {
+                const info = data.data;
+                if (info.org_history) {
+                    document.getElementById('orgHistory').innerHTML = `<p>${info.org_history}</p>`;
+                }
+                if (info.org_vision) {
+                    document.getElementById('orgVision').innerHTML = `<p>${info.org_vision}</p>`;
+                }
+                if (info.org_mission) {
+                    document.getElementById('orgMission').innerHTML = `<p>${info.org_mission}</p>`;
+                }
+            }
+        });
+});
+</script>
